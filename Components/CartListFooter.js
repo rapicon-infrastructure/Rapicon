@@ -72,7 +72,7 @@ const CartListFooter=({ price, onCheckout, onInstallmentCheckout, paying })=>{
                     <Text style={{fontSize: 14, color: '#1A3A5C', fontWeight: '400', flexShrink: 1}}>Contact-us.</Text>
                 </TouchableOpacity>
             </View>
-            <Text style={{fontSize: 12, color: '#6B7A99'}}>Note: Installment option allows you to pay in 10 monthly installments.</Text>
+            <Text style={{fontSize: 12, color: '#6B7A99', padding: 8, flexWrap: 'wrap'}}>Note: Installment option allows you to pay in 10 monthly installments.</Text>
             
         </View>
     );

@@ -7,6 +7,10 @@ const NotificationService = {
 
   async init() {
     await NotificationService.requestPermission();
+
+   // iOS: register device with APNs before getting FCM token
+   await messaging().registerDeviceForRemoteMessages();
+
     await NotificationService.createChannels();
     await NotificationService.registerToken();
   },
