@@ -45,7 +45,7 @@ const NotificationService = {
       if (newToken !== storedToken) {
         await saveFCMTokenAPI(newToken);
         await saveFcmToken(newToken);                                   // ← Keychain
-        console.log('FCM token registered:', newToken);
+        console.log('FCM token registered:');
       }
     } catch (error) {
       console.error('Failed to register FCM token:', error);

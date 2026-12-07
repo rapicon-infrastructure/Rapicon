@@ -1,6 +1,4 @@
 import * as Keychain from "react-native-keychain";
-import { jwtDecode } from "jwt-decode";
-
 
 // All keychain service keys — never hardcode these inline
 const KEYS = {
@@ -12,29 +10,23 @@ const KEYS = {
   SERVICE: "rapicon-auth"
 };
 
+// ─── Auth data (access token + user info) ────────────────────
+// Throws on failure so signIn() can show an error instead of
+// pretending the user is logged in.
 export const saveAuthData = async (token, userId, name, phone) => {
-  try {
-    await Keychain.setGenericPassword(
-      "user",
-      JSON.stringify({ token, userId, name, phone }),
-      { service: KEYS.SERVICE }
-    );
-  } catch (error) {
-    console.log("Save auth error:", error);
-  }
+  await Keychain.setGenericPassword(
+    'user',
+    JSON.stringify({ token, userId, name, phone }),
+    { service: KEYS.SERVICE }
+  );
 };
 
 export const getAuthData = async () => {
   try {
     const credentials = await Keychain.getGenericPassword({ service: KEYS.SERVICE });
-
-    if (credentials) {
-      return JSON.parse(credentials.password);
-    }
-
-    return null;
+    return credentials ? JSON.parse(credentials.password) : null;
   } catch (error) {
-    console.log("Get auth error:", error);
+    console.log('Get auth error:', error);
     return null;
   }
 };
@@ -43,30 +35,32 @@ export const removeAuthData = async () => {
   try {
     await Keychain.resetGenericPassword({ service: KEYS.SERVICE });
   } catch (error) {
-    console.log("Remove auth error:", error);
+    console.log('Remove auth error:', error);
   }
 };
 
-export const checkToken = async () => {
-  try {
-    const authData = await getAuthData();
+// Replace only the access token (used after refresh)
+export const updateToken = async (newToken) => {
+  const existing = await getAuthData();
+  if (!existing) throw new Error('No auth data to update');
 
-    if (!authData) return null;
+  await Keychain.setGenericPassword(
+    'user',
+    JSON.stringify({ ...existing, token: newToken }),
+    { service: KEYS.SERVICE }
+  );
+};
 
-    const decoded = jwtDecode(authData.token);
+// Only the name can change after login
+export const updateUserName = async (name) => {
+  const existing = await getAuthData();
+  if (!existing || !name) return null;
 
-    const currentTime = Date.now() / 1000;
-
-    if (decoded.exp < currentTime) {
-      await removeAuthData();
-      return null;
-    }
-
-    return authData;
-  } catch (error) {
-    console.log("Token check error:", error);
-    return null;
-  }
+  const next = { ...existing, name };
+  await Keychain.setGenericPassword('user', JSON.stringify(next), {
+    service: KEYS.SERVICE,
+  });
+  return next;
 };
 
 // ─── Refresh token ───────────────────────────────────────────
@@ -77,9 +71,7 @@ export const saveRefreshToken = async (token) => {
 };
 
 export const getRefreshToken = async () => {
-  const result = await Keychain.getGenericPassword({
-    service: KEYS.REFRESH_TOKEN,
-  });
+  const result = await Keychain.getGenericPassword({ service: KEYS.REFRESH_TOKEN });
   return result ? result.password : null;
 };
 
@@ -87,17 +79,13 @@ export const deleteRefreshToken = async () => {
   await Keychain.resetGenericPassword({ service: KEYS.REFRESH_TOKEN });
 };
 
-// ─── FCM token ───────────────────────────────────────────────
+// ─── FCM token (device-level, kept on logout) ────────────────
 export const saveFcmToken = async (fcmToken) => {
-  await Keychain.setGenericPassword('fcm', fcmToken, {
-    service: KEYS.FCM_TOKEN,
-  });
+  await Keychain.setGenericPassword('fcm', fcmToken, { service: KEYS.FCM_TOKEN });
 };
 
 export const getFcmToken = async () => {
-  const result = await Keychain.getGenericPassword({
-    service: KEYS.FCM_TOKEN,
-  });
+  const result = await Keychain.getGenericPassword({ service: KEYS.FCM_TOKEN });
   return result ? result.password : null;
 };
 
@@ -105,7 +93,7 @@ export const deleteFcmToken = async () => {
   await Keychain.resetGenericPassword({ service: KEYS.FCM_TOKEN });
 };
 
-// ─── Feature flags (from silent notification) ────────────────
+// ─── Feature flags (device-level, kept on logout) ────────────
 export const saveFeatureFlags = async (flagsObject) => {
   await Keychain.setGenericPassword('flags', JSON.stringify(flagsObject), {
     service: KEYS.FEATURE_FLAGS,
@@ -113,47 +101,20 @@ export const saveFeatureFlags = async (flagsObject) => {
 };
 
 export const getFeatureFlags = async () => {
-  const result = await Keychain.getGenericPassword({
-    service: KEYS.FEATURE_FLAGS,
-  });
-  return result ? JSON.parse(result.password) : {};
-};
-
-export const clearAll = async () => {
-  await Promise.all([
-    Keychain.resetGenericPassword({ service: KEYS.SERVICE }),
-    Keychain.resetGenericPassword({ service: KEYS.FCM_TOKEN }),
-    Keychain.resetGenericPassword({ service: KEYS.REFRESH_TOKEN }),
-    Keychain.resetGenericPassword({ service: KEYS.FEATURE_FLAGS }),
-  ]);
-};
-
-export const updateToken = async (newToken) => {
   try {
-
-    const credentials =
-      await Keychain.getGenericPassword({
-        service: KEYS.SERVICE,
-      });
-
-    if (!credentials) return;
-
-    const existingData =
-      JSON.parse(credentials.password);
-
-    const updatedData = {
-      ...existingData,
-      token: newToken,
-    };
-
-    await Keychain.setGenericPassword(
-      "user",
-      JSON.stringify(updatedData),
-      { service: KEYS.SERVICE }
-    );
-
-  } catch (error) {
-    console.log("Update token error:", error);
+    const result = await Keychain.getGenericPassword({ service: KEYS.FEATURE_FLAGS });
+    return result ? JSON.parse(result.password) : {};
+  } catch {
+    return {};
   }
+};
+
+// ─── Wipe everything (e.g. "delete account") ─────────────────
+export const clearAll = async () => {
+  await Promise.all(
+    Object.values(KEYS).map((service) =>
+      Keychain.resetGenericPassword({ service }).catch(() => {})
+    )
+  );
 };
 

@@ -1,6 +1,9 @@
 let navigatorRef = null;
-let pendingNavigation = null; // holds navigation intent if user isn't logged in
+let pendingNavigation = null; // { data, at } held until the user is logged in
 let isUserLoggedIn = false;
+
+const MAX_READY_RETRIES = 20;         // 20 x 300 ms = 6 seconds
+const PENDING_EXPIRY_MS = 2 * 60 * 1000;
 
 const NotificationNavigator = {
 
@@ -8,49 +11,58 @@ const NotificationNavigator = {
     navigatorRef = ref;
   },
 
-  // Call this from App.js whenever isLoggedIn changes
+  // Called from App.jsx whenever isLoggedIn changes
   setLoginState(loggedIn) {
     isUserLoggedIn = loggedIn;
 
-    // If user just logged in and there's a pending navigation, fire it now
     if (loggedIn && pendingNavigation) {
-      const data = pendingNavigation;
+      const { data, at } = pendingNavigation;
       pendingNavigation = null;
-      setTimeout(() => NotificationNavigator.navigate(data), 300);
+
+      if (Date.now() - at < PENDING_EXPIRY_MS) {
+        // wait for the logged-in screens to mount
+        setTimeout(() => NotificationNavigator.navigate(data), 300);
+      }
     }
   },
 
-  navigate(data) {
+  navigate(data, attempt = 0) {
     if (!data) return;
 
+    // Navigation tree not mounted yet
     if (!navigatorRef || !navigatorRef.isReady()) {
-      setTimeout(() => NotificationNavigator.navigate(data), 300);
+      if (attempt < MAX_READY_RETRIES) {
+        setTimeout(() => NotificationNavigator.navigate(data, attempt + 1), 300);
+      }
       return;
     }
 
-    // If user is not logged in, hold the navigation intent
+    // Not logged in: remember the tap and open it after login
     if (!isUserLoggedIn) {
-      console.log('User not logged in — storing pending navigation');
-      pendingNavigation = data;
+      pendingNavigation = { data, at: Date.now() };
       return;
     }
 
-    const { type, entityId } = data;
+    // Server sends PAYMENT_SUCCESS / ORDER_PLACED; normalize so both cases work
+    const type = String(data.type || '').toUpperCase();
 
     switch (type) {
-      case 'order_placed':
-      case 'order_completed':
-      case 'payment_success':
-        navigatorRef.navigate('Account', { screen: 'My Order' });
+      case 'ORDER_PLACED':
+      case 'ORDER_COMPLETED':
+      case 'PAYMENT_SUCCESS':
+        navigatorRef.navigate('BottomTab', {
+          screen: 'Account',
+          params: { screen: 'My Order', initial: false }, // keeps Account below it
+        });
         break;
-      case 'message':
-        navigatorRef.navigate('Account', { screen: 'Notification' });
+
+      case 'MESSAGE':
+      case 'ALERT':
+        navigatorRef.navigate('Notification');
         break;
-      case 'alert':
-        navigatorRef.navigate('Account'); 
-        break;
+
       default:
-        navigatorRef.navigate('Home');
+        navigatorRef.navigate('BottomTab');
         break;
     }
   },

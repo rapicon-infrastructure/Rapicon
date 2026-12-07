@@ -29,8 +29,11 @@ export async function getNotificationsAPI(page = 1, limit = 20) {
   const response = await authorizedFetch(`${BASE_URL}/api/notifications?page=${page - 1}&size=${limit}`, {
     method: 'GET',
   });
-  if (!response.ok) throw new Error('Failed to fetch notifications');
-  return response.json();
+
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) throw new Error(data?.message || 'Failed to fetch notifications');
+  return data;
 }
 
 export async function markNotificationReadAPI(notificationId) {
@@ -39,7 +42,7 @@ export async function markNotificationReadAPI(notificationId) {
     { method: 'PATCH', }
   );
   if (!response.ok) throw new Error('Failed to mark as read');
-  return response.json();
+  return await response.json();
 }
 
 export async function markAllNotificationsReadAPI() {
@@ -49,3 +52,12 @@ export async function markAllNotificationsReadAPI() {
   if (!response.ok) throw new Error('Failed to mark all as read');
   return response.json();
 }
+
+export const getUnreadCountAPI = async () => {
+  const res = await authorizedFetch(`${BASE_URL}/api/notifications/unread-count`, {
+    method: 'GET',
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(data?.message || 'Failed to load unread count');
+  return data.count;
+};

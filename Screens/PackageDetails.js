@@ -8,6 +8,7 @@ import { getAuthData } from "../utils/authStorage";
 import { CartService } from "../Service/CartService";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PackageService } from "../Service/PackageService";
+import Toast from "react-native-toast-message";
 
 const colors = ['#1A3A5C', '#2563EB', '#7C3AED', '#D4A017'];
 
@@ -84,8 +85,8 @@ const PackageDetails=({ route })=>{
             };
 
             const response = await CartService.addItemToCart(cartItem);
-            alert('Item added successfully');
-            navigation.navigate('bottomTab', {screen: 'Cart'});
+            Toast.show({ type: 'success', text1: 'Success', text2: 'Item added to cart successfully.' });
+            navigation.navigate('BottomTab', {screen: 'Cart'});
 
         }catch(error){
             alert(error.message || 'Failed to add to cart');
@@ -156,7 +157,7 @@ const PackageDetails=({ route })=>{
                     
                     <View style={styles.bottomBtnsWrapper}>
                         <TouchableOpacity 
-                            onPress={()=> navigation.navigate('bottomTab', {screen: 'Cart'})}
+                            onPress={()=> navigation.navigate('BottomTab', {screen: 'Cart'})}
                             style={styles.cardBox}>
                             <MaterialCommunityIcons
                                 name="cart-plus"

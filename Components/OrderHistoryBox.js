@@ -119,7 +119,7 @@ const styles= StyleSheet.create({
         fontSize: 16,
         fontWeight: '600',
         marginRight: 10,
-        color: '1A2233',
+        color: '#1A2233',
     },
 
     orderStatus:{
@@ -180,7 +180,7 @@ const styles= StyleSheet.create({
     installmentHeading:{
         fontSize: 14,
         fontWeight: '500',
-        color: '1A2233',
+        color: '#1A2233',
     },
 
     viewInstallmentBox:{

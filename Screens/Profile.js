@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-    ActivityIndicator, ScrollView,
+    ActivityIndicator, Alert, KeyboardAvoidingView, Platform,  ScrollView,
     StyleSheet, Text, TextInput,
     TouchableOpacity, View
 } from "react-native";
@@ -11,11 +11,13 @@ import { useNavigation } from "@react-navigation/native";
 import ConfirmModal from "../Components/ConfirmModal";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Toast from 'react-native-toast-message';
+import { useAuth } from "../utils/AuthContext";
 
-const Profile = ({ setIsLoggedIn }) => {
+const Profile = () => {
 
     const navigation = useNavigation();
-
+    const { updateUser, signOut } = useAuth(); // get updateUser from AuthContext
+ 
     const [user, setUser] = useState({
         id: '',
         fullName: '',
@@ -69,7 +71,7 @@ const Profile = ({ setIsLoggedIn }) => {
         const safeUser = {
             id: userData.id ?? '',
             fullName: userData.fullName ?? '',
-            phone: userData.phone ?? '',
+            phone: userData.phone ?? originalUser?.phone ?? '',
             email: userData.email ?? '',
             streetAddress: userData.streetAddress ?? '',
             city: userData.city ?? '',
@@ -125,6 +127,7 @@ const Profile = ({ setIsLoggedIn }) => {
             const updatedUser = result.user; // server's confirmed version
             setUser(updatedUser);
             setOriginalUser(updatedUser);
+            await updateUser(updatedUser.fullName); // update context with latest user data
             setIsEditable(false);
             Toast.show({ type: 'success', text1: 'Success', text2: result.message });
         } catch (err) {
@@ -183,14 +186,12 @@ const Profile = ({ setIsLoggedIn }) => {
         setIsDeleting(true);
         try {
             const result = await userService.deleteUser({ otp: otpValue });
-            await userService.logoutUser();
-            await clearAll();
             Toast.show({
                 type: 'success',
                 text1: 'Success',
                 text2: result?.message || 'Account deleted successfully.',
             });
-            setIsLoggedIn(false);
+            await signOut(); // clear auth data and navigate to welcome screen
         } catch (err) {
             Toast.show({
                 type: 'error',
@@ -233,143 +234,152 @@ const Profile = ({ setIsLoggedIn }) => {
     return (
         <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: '#1A3A5C' }}>
             <View style={{ flex: 1, backgroundColor: '#F8F9FB' }}>
-                <ScrollView contentContainerStyle={styles.container} showsVerticalScrollIndicator={false}>
+                <KeyboardAvoidingView
+                    style={{ flex: 1 }}
+                    behavior = { Platform.OS === 'ios' ? 'padding' : 'height' }
+                >
+                    <ScrollView 
+                        contentContainerStyle={[styles.container, { paddingBottom: 40 }]} 
+                        showsVerticalScrollIndicator={false}
+                        keyboardShouldPersistTaps="handled"
+                    >
 
-                    {/* ── Header ── */}
-                    <View style={styles.header}>
-                        <TouchableOpacity style={styles.touchableOpacity} onPress={handleGoBack}>
-                            <Ionicons name="chevron-back" size={22} color='#1A2233' />
-                        </TouchableOpacity>
-
-                        <Text style={styles.title}>My Profile</Text>
-
-                        {/* edit icon hidden while editing */}
-                        {!isEditable && (
-                            <TouchableOpacity style={styles.editIcon} onPress={handleEdit}>
-                                <Ionicons name="create-outline" size={22} color='#1A2233' />
+                        {/* ── Header ── */}
+                        <View style={styles.header}>
+                            <TouchableOpacity style={styles.touchableOpacity} onPress={handleGoBack}>
+                                <Ionicons name="chevron-back" size={22} color='#1A2233' />
                             </TouchableOpacity>
+
+                            <Text style={styles.title}>My Profile</Text>
+
+                            {/* edit icon hidden while editing */}
+                            {!isEditable && (
+                                <TouchableOpacity style={styles.editIcon} onPress={handleEdit}>
+                                    <Ionicons name="create-outline" size={22} color='#1A2233' />
+                                </TouchableOpacity>
+                            )}
+                            {/* placeholder keeps header layout stable when icon hides */}
+                            {isEditable && <View style={styles.editIcon} />}
+                        </View>
+
+                        {/* ── Fields ── */}
+                        <Text style={styles.heading}>Name</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.fullName}
+                            editable={isEditable}
+                            placeholder="Enter name"
+                            onChangeText={(text) => handleOnChange('fullName', text)}
+                        />
+
+                        <Text style={styles.heading}>Phone</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: '#ccc' }]}
+                            value={user.phone}
+                            editable={false}
+                            placeholder="Enter phone"
+                        />
+
+                        <Text style={styles.heading}>Email</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.email}
+                            editable={isEditable}
+                            placeholder="Enter email"
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                            onChangeText={(text) => handleOnChange('email', text)}
+                        />
+
+                        <Text style={styles.heading}>Street</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.streetAddress}
+                            editable={isEditable}
+                            placeholder="Enter street"
+                            onChangeText={(text) => handleOnChange('streetAddress', text)}
+                        />
+
+                        <Text style={styles.heading}>City</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.city}
+                            editable={isEditable}
+                            placeholder="Enter city"
+                            onChangeText={(text) => handleOnChange('city', text)}
+                        />
+
+                        <Text style={styles.heading}>State</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.state}
+                            editable={isEditable}
+                            placeholder="Enter state"
+                            onChangeText={(text) => handleOnChange('state', text)}
+                        />
+
+                        <Text style={styles.heading}>Country</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.country}
+                            editable={isEditable}
+                            placeholder="Enter country"
+                            onChangeText={(text) => handleOnChange('country', text)}
+                        />
+
+                        <Text style={styles.heading}>Pincode</Text>
+                        <TextInput
+                            style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
+                            value={user.zipCode}
+                            editable={isEditable}
+                            placeholder="Enter pincode"
+                            keyboardType="numeric"
+                            onChangeText={(text) => handleOnChange('zipCode', text)}
+                        />
+
+                        {/* ── Action buttons ── */}
+                        {isEditable ? (
+                            // Save/Cancel row — completely separate from Delete
+                            <View style={styles.editButtonRow}>
+                                <TouchableOpacity
+                                    style={[styles.secondaryButton, { opacity: isSaving ? 0.5 : 1 }]}
+                                    onPress={handleCancel}
+                                    disabled={isSaving}
+                                >
+                                    <Text style={styles.secondaryButtonText}>Cancel</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={[styles.primaryButton, { opacity: isSaving ? 0.5 : 1 }]}
+                                    onPress={handleSave}
+                                    disabled={isSaving}
+                                >
+                                    <Text style={styles.primaryButtonText}>
+                                        {isSaving ? 'Saving...' : 'Save'}
+                                    </Text>
+                                </TouchableOpacity>
+                            </View>
+                        ) : (
+                            // Delete button only shown in view mode
+                            <View style={styles.deleteSection}>
+                                <TouchableOpacity
+                                    style={[styles.deleteButton, { opacity: isDeleting ? 0.5 : 1 }]}
+                                    onPress={handleDelete}
+                                    disabled={isDeleting}
+                                >
+                                    <Ionicons name="trash-outline" size={16} color="#DC2626" style={{ marginRight: 6 }} />
+                                    <Text style={styles.btnText}>
+                                        {isDeleting ? 'Deleting...' : 'Delete Account'}
+                                    </Text>
+                                </TouchableOpacity>
+                                <Text style={styles.deleteWarning}>
+                                    Deleting your account will remove all your orders and all activities.
+                                </Text>
+                            </View>
                         )}
-                        {/* placeholder keeps header layout stable when icon hides */}
-                        {isEditable && <View style={styles.editIcon} />}
-                    </View>
 
-                    {/* ── Fields ── */}
-                    <Text style={styles.heading}>Name</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.fullName}
-                        editable={isEditable}
-                        placeholder="Enter name"
-                        onChangeText={(text) => handleOnChange('fullName', text)}
-                    />
-
-                    <Text style={styles.heading}>Phone</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: '#ccc' }]}
-                        value={user.phone}
-                        editable={false}
-                        placeholder="Enter phone"
-                    />
-
-                    <Text style={styles.heading}>Email</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.email}
-                        editable={isEditable}
-                        placeholder="Enter email"
-                        keyboardType="email-address"
-                        autoCapitalize="none"
-                        onChangeText={(text) => handleOnChange('email', text)}
-                    />
-
-                    <Text style={styles.heading}>Street</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.streetAddress}
-                        editable={isEditable}
-                        placeholder="Enter street"
-                        onChangeText={(text) => handleOnChange('streetAddress', text)}
-                    />
-
-                    <Text style={styles.heading}>City</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.city}
-                        editable={isEditable}
-                        placeholder="Enter city"
-                        onChangeText={(text) => handleOnChange('city', text)}
-                    />
-
-                    <Text style={styles.heading}>State</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.state}
-                        editable={isEditable}
-                        placeholder="Enter state"
-                        onChangeText={(text) => handleOnChange('state', text)}
-                    />
-
-                    <Text style={styles.heading}>Country</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.country}
-                        editable={isEditable}
-                        placeholder="Enter country"
-                        onChangeText={(text) => handleOnChange('country', text)}
-                    />
-
-                    <Text style={styles.heading}>Pincode</Text>
-                    <TextInput
-                        style={[styles.inputBox, { borderColor: isEditable ? '#000' : '#ccc' }]}
-                        value={user.zipCode}
-                        editable={isEditable}
-                        placeholder="Enter pincode"
-                        keyboardType="numeric"
-                        onChangeText={(text) => handleOnChange('zipCode', text)}
-                    />
-
-                    {/* ── Action buttons ── */}
-                    {isEditable ? (
-                        // Save/Cancel row — completely separate from Delete
-                        <View style={styles.editButtonRow}>
-                            <TouchableOpacity
-                                style={[styles.secondaryButton, { opacity: isSaving ? 0.5 : 1 }]}
-                                onPress={handleCancel}
-                                disabled={isSaving}
-                            >
-                                <Text style={styles.secondaryButtonText}>Cancel</Text>
-                            </TouchableOpacity>
-
-                            <TouchableOpacity
-                                style={[styles.primaryButton, { opacity: isSaving ? 0.5 : 1 }]}
-                                onPress={handleSave}
-                                disabled={isSaving}
-                            >
-                                <Text style={styles.primaryButtonText}>
-                                    {isSaving ? 'Saving...' : 'Save'}
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    ) : (
-                        // Delete button only shown in view mode
-                        <View style={styles.deleteSection}>
-                            <TouchableOpacity
-                                style={[styles.deleteButton, { opacity: isDeleting ? 0.5 : 1 }]}
-                                onPress={handleDelete}
-                                disabled={isDeleting}
-                            >
-                                <Ionicons name="trash-outline" size={16} color="#DC2626" style={{ marginRight: 6 }} />
-                                <Text style={styles.btnText}>
-                                    {isDeleting ? 'Deleting...' : 'Delete Account'}
-                                </Text>
-                            </TouchableOpacity>
-                            <Text style={styles.deleteWarning}>
-                                Deleting your account will remove all your orders and all activities.
-                            </Text>
-                        </View>
-                    )}
-
-                </ScrollView>
+                    </ScrollView>
+                </KeyboardAvoidingView>
             </View>
 
             <ConfirmModal
@@ -424,6 +434,7 @@ const styles = StyleSheet.create({
         fontSize: 14,
         backgroundColor: '#FFFFFF',
         marginTop: 5,
+        color: '#000000',
         borderColor: '#E2E8F0',
     },
 
@@ -492,12 +503,10 @@ const styles = StyleSheet.create({
     },
 
     deleteWarning: {
-        fontSize: 12,
-        color: '#94A3B8',
+        fontSize: 14,
+        color: '#6B6560',
         fontWeight: '400',
-        marginTop: 8,
-        marginBottom: 40,
-        textAlign: 'center',
+        paddingTop: 8,
     },
 
     editIcon: {

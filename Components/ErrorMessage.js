@@ -24,7 +24,8 @@ const styles= StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         marginTop: 50,
-        flex: 1
+        flex: 1,
+        color: '#1A3A5C',
     },
 });
 

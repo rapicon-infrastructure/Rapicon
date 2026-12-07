@@ -168,7 +168,7 @@ const Products=()=> {
                 keyExtractor={(item)=> item.id}
                 showsVerticalScrollIndicator={false}
                 numColumns={2}
-                contentContainerStyle={{ padding: 8}}
+                contentContainerStyle={{ padding: 8, paddingBottom: 40}}
                 onEndReached={loadingMoreDesigns}
                 onEndReachedThreshold={0.5}
                 ListFooterComponent={loadingMore ? <ActivityIndicator size='small' style={{paddingVertical: 16}}/> : null}
@@ -197,7 +197,7 @@ const Products=()=> {
                         setShowSortModal(false);
                         }}
                     >
-                        <Text>Price Low to High</Text>
+                        <Text style={{ color: '#1A3A5C' }}>Price Low to High</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -207,7 +207,7 @@ const Products=()=> {
                         setShowSortModal(false);
                         }}
                     >
-                        <Text>Price High to Low</Text>
+                        <Text style={{ color: '#1A3A5C' }}>Price High to Low</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -217,7 +217,7 @@ const Products=()=> {
                         setShowSortModal(false);
                         }}
                     >
-                        <Text>Newest</Text>
+                        <Text style={{ color: '#1A3A5C' }}>Newest</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity
@@ -227,7 +227,7 @@ const Products=()=> {
                         setShowSortModal(false);
                         }}
                     >
-                        <Text>Oldest</Text>
+                        <Text style={{ color: '#1A3A5C' }}>Oldest</Text>
                     </TouchableOpacity>
 
                     </View>
@@ -400,8 +400,8 @@ const styles=StyleSheet.create({
     wrapper:{
         flex: 1,
         justifyContent: 'center',
-        alignItems: 'center',
         backgroundColor: '#F8F9FB',
+        paddingBottom: 40,
     },
 
     activityIndicator: {
@@ -479,6 +479,7 @@ const styles=StyleSheet.create({
         fontSize: 18,
         fontWeight: "bold",
         marginBottom: 5,
+        color: '#1A3A5C',
     },
 
     option: {

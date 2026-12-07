@@ -2,13 +2,16 @@ import { StyleSheet, Text, TouchableOpacity, View, TextInput } from "react-nativ
 import CustomBackBtn from "../Components/CustomBackBtn";
 import { useEffect, useState } from "react";
 import { userService } from "../Service/UserService";
-import { saveAuthData, saveRefreshToken } from "../utils/authStorage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import NotificationService from "../Notifications/notificationService";
+import { useAuth } from "../utils/AuthContext";
+import Toast from "react-native-toast-message";
 
-const OTPScreen= ({ route, setIsLoggedIn })=> {
+
+const OTPScreen= ({ route })=> {
 
     const { phone }= route.params;
+    const {signIn} = useAuth();
 
     const [otp, setOtp]= useState('');
 
@@ -52,31 +55,33 @@ const OTPScreen= ({ route, setIsLoggedIn })=> {
             const loginData = {phone, otp};
             const result = await userService.varifyOTP(loginData);
 
-            await saveAuthData(result.token, result.id, result.fullName, phone);
-            await saveRefreshToken(result.refreshToken);
+            await signIn({
+                accessToken: result.token,
+                refreshToken: result.refreshToken,
+                userId: result.id,
+                name: result.fullName,
+                phone: phone
+            });
             await NotificationService.registerToken();
 
             setError('');
             setOtp('');
-            setIsLoggedIn(true);
         }catch(error){
-            console.log('Verify OTP error', error.message);
-            setError(error.message || 'Invalid OTP. Please try again.');
+            Alert.alert('Error', error.message);
         }
     };
 
     const handleResendOTP = async () => {
         try{
             const result = await userService.sendOTP(phone);
-            alert(result.message);
+            Toast.show({ type: 'success', text1: 'Success', text2: result.message });
 
             setTimer(60);
             setIsResendDisabled(true);
             setError('');
             setOtp('');
         }catch(error){
-            console.log('Resend OTP error', error.message);
-            alert(error.message || 'Failed to resend OTP. Please try again.');
+            Toast.show({ type: 'error', text1: 'Error', text2: error.message || 'Failed to resend OTP. Please try again.' });
         }
     };
 
@@ -96,7 +101,8 @@ const OTPScreen= ({ route, setIsLoggedIn })=> {
                     <TextInput 
                         onChangeText= {(text)=> OnChangeText(text)} 
                         style={styles.input} 
-                        placeholder='Enter OTP' 
+                        placeholder='Enter OTP'
+                        placeholderTextColor='#6B7A99' 
                         keyboardType='phone-pad'
                         maxLength={6}
                     />
@@ -152,6 +158,7 @@ const styles= StyleSheet.create({
         alignSelf: 'flex-start',
         marginStart: 20,
         marginBottom: 5,
+        color: '#1A3A5C'
     },
 
     backBtn:{
@@ -162,6 +169,8 @@ const styles= StyleSheet.create({
     input:{
         flex: 1,
         height: 45,
+        color: '#000000',
+        fontSize: 16
     },
 
     heading:{

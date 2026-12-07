@@ -70,7 +70,7 @@ const ProductInfo=({ route })=>{
     };
 
     return (
-      <SafeAreaView edges={['top']} style={{flex: 1, backgroundColor: '#1A3A5C'}}>
+      <SafeAreaView edges={[]} style={{flex: 1, backgroundColor: '#F8F9FB', paddingBottom: 40}}>
         <View style={{flex:1, backgroundColor: '#F8F9FB'}}>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{paddingBottom: 10}}>
 
@@ -199,6 +199,7 @@ const styles= StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     marginTop: 10,
+    marginBottom: 20
   },
 
   descriptionText:{

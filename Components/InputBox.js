@@ -14,6 +14,7 @@ const IntputBox= ({value, icon, placeholder, keyboardType, OnChangeText, maxLen,
                     style={styles.input} 
                     value={value}
                     placeholder={placeholder} 
+                    placeholderTextColor='#6B7A99'
                     keyboardType={keyboardType}
                     maxLength={maxLen}
                 />
@@ -41,6 +42,8 @@ const styles= StyleSheet.create({
     input:{
         flex: 1,
         height: 45,
+        color: '#000000',
+        fontSize: 16,
     },
 
     icon:{

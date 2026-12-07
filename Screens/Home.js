@@ -5,8 +5,14 @@ import { useEffect, useState } from "react";
 import { ProductService } from "../Service/ProductService";
 import ErrorMessage from "../Components/ErrorMessage";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AIArchitectWidget from "../AI-ChatBot/widget";
+import { useNavigation } from "@react-navigation/native";
+import HomeHeader from "../Components/HomeHeader";
+
 
 const Home=()=>{
+
+    const navigation = useNavigation();
 
     const [designArr, setDesignArr]= useState([]);
     const [loading, setLoading]= useState(true);
@@ -50,25 +56,33 @@ const Home=()=>{
 
     const filteredDesigns = designArr.filter( item => 
         item.designType === 'Residential' 
-            ? (item.designCategory?.toLowerCase().includes(searchText.toLowerCase()))
-            : (item.designType?.toLowerCase().includes(searchText.toLowerCase()))
+            ? (item.designCategory?.toLowerCase().includes(searchText.trim().toLowerCase()))
+            : (item.designType?.toLowerCase().includes(searchText.trim().toLowerCase()))
     );
 
     return (
-        <SafeAreaView edges={['top']} style={{flex: 1, backgroundColor: '#1A3A5C'}}>
-            <View style={{flex:1, alignItems: 'center', backgroundColor: '#F8F9FB'}}>
+        <SafeAreaView edges={[]} style={{flex: 1, backgroundColor: '#1A3A5C'}}>
+            <View style={{flex:1, backgroundColor: '#F8F9FB'}}>
+                <HomeHeader query={searchText} onChangeQuery={setSearchText}/>
                 <FlatList 
                     data={filteredDesigns}
                     renderItem={({item})=>(<ProductCard item ={item}/>)}
-                    ListHeaderComponent={<ListHeader onSearch = {setSearchText}/>}
-                    keyExtractor={(item)=> item.id}
+                    ListHeaderComponent={<ListHeader/>}
+                    keyExtractor={(item)=> String(item.id)}
                     numColumns={2}
                     contentContainerStyle={{padding: 8, backgroundColor: '#F8F9FB'}}
                     showsVerticalScrollIndicator={false}
                     onEndReached={loadMoreDesigns}
                     onEndReachedThreshold={0.5}
+                    keyboardShouldPersistTaps="handled"
+                    keyboardDismissMode="on-drag"
                     ListFooterComponent={loadingMore ? <ActivityIndicator size='small' style={{paddingVertical: 16}}/> : null}
                     ListEmptyComponent={loading? <ActivityIndicator size='large' style={styles.activityIndicator}/> :<ErrorMessage textMessage= 'No product found. Please try again'/>}
+                />
+                <AIArchitectWidget
+                    onProceedToPayment={({ sessionId }) =>
+                        navigation.navigate('AiPlanOrder', { sessionId })
+                    }
                 />
             </View>
         </SafeAreaView>

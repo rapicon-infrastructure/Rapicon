@@ -84,7 +84,7 @@ export const orderService = {
     // complete order on server(save payment details on server)
     completeOrder: async (paymentInfo) => {
         try{
-            const response = await authorizedFetch(`${API_BASE_URL}/api/orders/varify-payment`,{
+            const response = await authorizedFetch(`${API_BASE_URL}/api/orders/verify-payment`,{
                 method: 'POST',
                 body: JSON.stringify(paymentInfo),
             });
@@ -103,7 +103,7 @@ export const orderService = {
     // complete installment order on server(save payment details on server)
     completeInstallmentOrder: async (paymentInfo) => {
         try{
-            const response = await authorizedFetch(`${API_BASE_URL}/api/orders/varifyinstallment-payment`,{
+            const response = await authorizedFetch(`${API_BASE_URL}/api/orders/verify-installment-payment`,{
                 method: 'POST',
                 body: JSON.stringify(paymentInfo),
             });

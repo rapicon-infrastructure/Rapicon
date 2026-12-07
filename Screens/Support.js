@@ -111,6 +111,7 @@ const Support = () => {
                             <TextInput
                                 value={form.fullName}
                                 placeholder="Enter name"
+                                placeholderTextColor='#B0B8C9'
                                 keyboardType="default"
                                 onChangeText={(text) => handleOnChange('fullName', text)}
                                 style={styles.input}
@@ -123,6 +124,7 @@ const Support = () => {
                             <TextInput
                                 value={form.phone}
                                 placeholder="Enter phone"
+                                placeholderTextColor='#B0B8C9'
                                 keyboardType="phone-pad"
                                 onChangeText={(text) => handleOnChange('phone', text)}
                                 style={styles.input}
@@ -137,6 +139,7 @@ const Support = () => {
                             <TextInput
                                 value={form.email}
                                 placeholder="Enter email"
+                                placeholderTextColor='#B0B8C9'
                                 keyboardType="email-address"
                                 onChangeText={(text) => handleOnChange('email', text)}
                                 style={styles.input}
@@ -150,6 +153,7 @@ const Support = () => {
                             <TextInput
                                 value={form.query}
                                 placeholder="Enter message"
+                                placeholderTextColor='#B0B8C9'
                                 keyboardType="default"
                                 onChangeText={(text) => handleOnChange('query', text)}
                                 style={styles.input}
@@ -249,6 +253,7 @@ const styles= StyleSheet.create({
     input:{
         flex: 1,
         height: 40,
+        color: '#000000',
     },
 
     points:{

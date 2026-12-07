@@ -19,7 +19,7 @@ const PackageBox= ({ item, color, isSelected, onPress })=> {
             <Modal transparent= {true} visible={isModalOpen}>
                 <View style={styles.modal}>
                     <TouchableOpacity style={styles.closeBtn} onPress={()=> {setIsModalOpen(false)}}>
-                        <Text style={{fontSize: 18 }}> X </Text>
+                        <Text style={{fontSize: 18, color: '#1A3A5C'}}> X </Text>
                     </TouchableOpacity>
                     <PackageModel item={item}/>
                 </View>

@@ -1,17 +1,18 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, FlatList, Text, View } from "react-native"
 import OrderHistoryBox from "../Components/OrderHistoryBox";
-import { checkToken, getAuthData } from "../utils/authStorage";
+import { getAuthData } from "../utils/authStorage";
 import { orderService } from "../Service/orderService";
 import ErrorMessage from "../Components/ErrorMessage";
 import PhonePePaymentSDK from 'react-native-phonepe-pg';
 import { SafeAreaView } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 
 const MERCHANT_ID = 'M232LIX7SOZLM';
 const ENVIRONMENT = 'PRODUCTION';
 const APP_SCHEME = 'myapp://callback';
 
-const Order= ({ setIsLoggedIn})=>{
+const Order= ()=>{
 
     const[loading, setLoading] = useState(true);
     const[error, setError] = useState(null);
@@ -20,12 +21,6 @@ const Order= ({ setIsLoggedIn})=>{
     
     useEffect(() => {
         const init = async () => {
-            const auth = await checkToken();
-            if (!auth) {
-                setIsLoggedIn(false);
-                return;
-            }
-
             try{
                 const authData = await getAuthData();
                 if(!authData?.userId){
@@ -152,10 +147,10 @@ const Order= ({ setIsLoggedIn})=>{
 
 
             const response = await orderService.completeInstallmentOrder(request);
-            Alert.alert('Payment status', 'Your installment payment successfully.');
+            Toast.show({ type: 'success', text1: 'Payment status', text2: 'Your installment payment was successful.' });
         }catch(error){
             console.log('Failed to create Order', error.message);
-            Alert.alert('Error', 'Payment succeeded but we failed to save the order. Please contact support.');
+            Toast.show({ type: 'error', text1: 'Error', text2: 'Payment succeeded but we failed to save the order. Please contact support.' });
         }
     };
     

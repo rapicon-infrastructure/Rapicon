@@ -3,13 +3,15 @@ import CartItemBox from "../Components/CartItemBox";
 import CartListHeader from "../Components/CartListHeader";
 import CartListFooter from "../Components/CartListFooter";
 import { useCallback, useEffect, useState } from "react";
-import { checkToken, getAuthData } from "../utils/authStorage";
+import { getAuthData } from "../utils/authStorage";
 import { CartService } from "../Service/CartService";
 import { useFocusEffect } from "@react-navigation/native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import PhonePePaymentSDK from 'react-native-phonepe-pg';
 import { orderService } from "../Service/orderService";
 import ErrorMessage from "../Components/ErrorMessage";
+import { getValidToken, isAuthFailure } from "../utils/apiClient";
+import Toast from "react-native-toast-message";
 
 
 const MERCHANT_ID = 'M232LIX7SOZLM';
@@ -33,12 +35,19 @@ const Cart=()=>{
     });
 
     // check token expired or not
-    useEffect( () => {
-        const checkLogin= async () => {
-            const auth = await checkToken();
+    useEffect(() => {
+        const checkLogin = async () => {
+            try {
+            const token = await getValidToken(); // refreshes automatically if expired
 
-            if(!auth){
-                setIsLoggedIn(false);
+            if (!token) {
+                setIsLoggedIn(false); // no saved login at all
+            }
+            } catch (error) {
+            if (isAuthFailure(error)) {
+                setIsLoggedIn(false); // refresh token rejected → must log in again
+            }
+            // Network error / server down → keep user logged in, retry on next API call
             }
         };
 
@@ -165,10 +174,12 @@ const Cart=()=>{
 
             if (response.status === 'SUCCESS') {
                 await verifyOrderOnServer(orderResponse.merchantOrderId, orderResponse.id);
-                //Alert.alert('Payment successful', 'Your order has been placed!');
-                //setCartItems([]);
             } else if (response.status === 'FAILURE') {
-                Alert.alert('Payment cancelled', 'You cancelled the payment.');
+                Toast.show({
+                    type: 'error',
+                    text1: 'Payment cancelled',
+                    text2: 'You cancelled the payment.',
+                });
             } else {
                 Alert.alert('Payment failed', response.error || 'Please try again.');
             }

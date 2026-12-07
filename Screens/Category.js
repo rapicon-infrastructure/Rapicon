@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native"
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const Category=()=> {
@@ -21,7 +21,7 @@ const Category=()=> {
             <FlatList
                 data={categoryList}
                 renderItem={({ item })=> (
-                    <TouchableOpacity style={styles.categoryBox} onPress={()=> navigation.navigate('Home', {screen: 'AllProduct'})}>
+                    <TouchableOpacity style={styles.categoryBox} onPress={()=> navigation.navigate('AllProduct')}>
                         <Image style={styles.categoryImg} source={{uri : item.url }}/>
                         <Text style={styles.title}>{item.name}</Text>
                     </TouchableOpacity>
@@ -64,7 +64,7 @@ const styles= StyleSheet.create({
     title:{
         fontSize: 16,
         fontWeight: '500',
-        color: '1A2233',
+        color: '#1A2233',
         marginTop: 5,
     },
 

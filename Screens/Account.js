@@ -1,64 +1,26 @@
-import { Linking, ScrollView, TouchableOpacity } from "react-native";
+import { ActivityIndicator, Linking, ScrollView, TouchableOpacity } from "react-native";
 import { StyleSheet, Text, View } from "react-native";
 import ProfileCategoryBox from "../Components/ProfileCategoryBox";
-import { useFocusEffect, useNavigation } from "@react-navigation/native";
-import { userService } from "../Service/UserService";
-import { checkToken, clearAll, getAuthData } from "../utils/authStorage";
-import { useCallback, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
+import { useState } from "react";
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from "../utils/AuthContext";
 
-const Account =({ setIsLoggedIn })=>{
 
-    const[name, setName] = useState('Guest');
-    const[phone, setPhone] = useState('');
-    const [loading, setLoading] = useState(true);
+const Account =()=>{
+    const { user, signOut } = useAuth();
+    const { isLoading} = useAuth();
+
+    const name = user?.name || 'Guest';
+    const phone = user?.phone || '';
+
+    const [loggingOut, setLoggingOut] = useState(false);
 
     const navigation= useNavigation();
 
-    const checkLogin = async () => {
-        try {
-            const authData = await getAuthData();
-
-            setName(authData?.name || 'Guest');
-            setPhone(authData?.phone || '');
-
-            if (!authData?.token) {
-                await clearAll();
-                setIsLoggedIn(false);
-                return;
-            }
-
-            try {
-                const auth = await checkToken();
-                if (!auth) {
-                    setIsLoggedIn(false);
-                }
-            } catch (err) {
-                console.log("Token decode error", err);
-                setIsLoggedIn(false); // treat decode failure as an invalid session
-            }
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useFocusEffect(
-        useCallback(() => {
-            checkLogin();
-        }, [])
-    );
-
     const handleLogout = async () => {
-        try{
-            const result = await userService.logoutUser();
-            console.log(result);
-        }catch(err){
-            console.log('Logout error', err.message);
-            // don't block local logout on server failure
-        }finally{
-            await clearAll();
-            setIsLoggedIn(false);
-        }
+        setLoggingOut(true);
+        await signOut(); // calls the server, clears the session, switches to Welcome
     };
 
     const getInitials = () => {
@@ -78,11 +40,11 @@ const Account =({ setIsLoggedIn })=>{
                 <View style={styles.header}>
                     <View style={{flexDirection: 'row'}}>
                         <View style={styles.avatar}>
-                            <Text style={styles.avatarText}>{loading ? '' : getInitials()}</Text>
+                            <Text style={styles.avatarText}>{isLoading ? '' : getInitials()}</Text>
                         </View>
                         <View style={{marginStart: 10}}>
-                            <Text style={styles.fullNameText}>{loading ? '' : name}</Text>
-                            <Text style={styles.phoneText}>{loading ? '' : phone}</Text>
+                            <Text style={styles.fullNameText}>{isLoading ? '' : name}</Text>
+                            <Text style={styles.phoneText}>{isLoading ? '' : phone}</Text>
                         </View>
                     </View>
                 </View>
@@ -109,8 +71,8 @@ const Account =({ setIsLoggedIn })=>{
                         <ProfileCategoryBox name ='Privacy Policy' icon='lock-closed-outline' onPress={() => Linking.openURL('https://rapiconinfra.com/privacy-policy.html')}/>
                     </View>
 
-                    <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
-                        <Text style={styles.logoutBtnText}>Logout</Text>
+                    <TouchableOpacity style = {styles.logoutBtn} onPress={handleLogout} disabled={loggingOut}>
+                        {loggingOut ? <ActivityIndicator color="#FFF" /> : <Text style= {styles.logoutBtnText}>Logout</Text>}
                     </TouchableOpacity>
                 </ScrollView>
             </View>

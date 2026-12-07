@@ -8,6 +8,7 @@ const SearchBox=({ onSearch })=> {
             <Ionicons name="search-outline" style={styles.searchIcon}/>
             <TextInput 
                 placeholder="search here..."
+                placeholderTextColor='#B0B8C9'
                 style={styles.input}
                 onChangeText={onSearch}
             />

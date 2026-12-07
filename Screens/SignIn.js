@@ -5,6 +5,7 @@ import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { userService } from "../Service/UserService";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 
 const SignIn=()=>{
 
@@ -33,11 +34,10 @@ const SignIn=()=>{
     const handleSendOTP= async () => {
         try{
             const result= await userService.sendOTP(phone.trim());
-            alert(result.message);
-
+            Toast.show({ type: 'success', text1: 'Success', text2: result.message });
             navigation.navigate('OTP Screen', { phone });
         }catch(error){
-            alert(error.message);
+            Toast.show({ type: 'error', text1: 'Error', text2: error.message });
             throw new Error(error.message);
         }
     };

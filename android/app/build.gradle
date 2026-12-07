@@ -90,8 +90,8 @@ android {
         applicationId "com.rapicon.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 18
-        versionName "1.3.0"
+        versionCode 21
+        versionName "1.5.1"
     }
     signingConfigs {
         debug {

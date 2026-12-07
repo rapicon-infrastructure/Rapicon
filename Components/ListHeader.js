@@ -1,20 +1,18 @@
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
-import SearchBox from './SearchBox';
 import Slider from './Slider';
 import { useNavigation } from "@react-navigation/native";
 
-const ListHeader=({ onSearch })=>{
+const ListHeader=( )=>{
 
     const navigation = useNavigation();
 
     return(
         <View style={styles.wrapperContainer}>
-            <SearchBox onSearch={onSearch}/>
             <Slider></Slider>
             <View style={{flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'}}>
                 <Text style={styles.productCardHeading}>Special For You</Text>
-                <TouchableOpacity style={styles.seeAllText} onPress={()=> navigation.navigate('Home', { screen: 'AllProduct' })}>
-                    <Text>See all</Text>
+                <TouchableOpacity style={styles.seeAllText} onPress={()=> navigation.navigate('AllProduct')}>
+                    <Text style = {{fontSize: 12, color:  '#000000'}}>See all</Text>
                 </TouchableOpacity>
             </View>
         </View>
