@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import { ProductService } from "../Service/ProductService";
 import ErrorMessage from "../Components/ErrorMessage";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AIArchitectWidget from "../AI-ChatBot/widget";
 
-const Home=()=>{
+const Home=({setIsLoggedIn })=>{
 
     const [designArr, setDesignArr]= useState([]);
     const [loading, setLoading]= useState(true);
@@ -70,6 +71,10 @@ const Home=()=>{
                     ListFooterComponent={loadingMore ? <ActivityIndicator size='small' style={{paddingVertical: 16}}/> : null}
                     ListEmptyComponent={loading? <ActivityIndicator size='large' style={styles.activityIndicator}/> :<ErrorMessage textMessage= 'No product found. Please try again'/>}
                 />
+		
+		<AIArchitectWidget
+			onRequireLogin = { ()=> setIsLoggedIn(false)}
+		/>
             </View>
         </SafeAreaView>
     );

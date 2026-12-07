@@ -75,5 +75,16 @@
 	</array>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
+
+
+	<key>NSCameraUsageDescription</key>
+	<string>Used to attach a photo of your plot.</string>
+
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Used to attach a photo or select images.</string>
+
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save your generated floor plan and elevation images to photos.</string>
+	
 </dict>
 </plist>
